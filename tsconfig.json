@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "./packages/outline-view"
+    },
+    {
+      "path": "./packages/build"
+    }
+  ]
+}

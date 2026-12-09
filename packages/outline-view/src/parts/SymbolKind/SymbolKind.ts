@@ -1,0 +1,82 @@
+const numericKinds: readonly string[] = [
+  'Misc',
+  'File',
+  'Namespace',
+  'Namespace',
+  'Namespace',
+  'Class',
+  'Method',
+  'Property',
+  'Field',
+  'Method',
+  'Enum',
+  'Interface',
+  'Function',
+  'Variable',
+  'Constant',
+  'String',
+  'Number',
+  'Boolean',
+  'Array',
+  'Object',
+  'Key',
+  'Null',
+  'EnumMember',
+  'Struct',
+  'Event',
+  'Operator',
+  'TypeParameter',
+]
+
+const stringKinds: Readonly<Record<string, string>> = {
+  alias: 'Struct',
+  array: 'Array',
+  boolean: 'Boolean',
+  call: 'Function',
+  class: 'Class',
+  const: 'Constant',
+  constant: 'Constant',
+  construct: 'Method',
+  constructor: 'Method',
+  enum: 'Enum',
+  'enum member': 'EnumMember',
+  event: 'Event',
+  field: 'Field',
+  file: 'File',
+  function: 'Function',
+  getter: 'Property',
+  interface: 'Interface',
+  key: 'Key',
+  let: 'Variable',
+  'local class': 'Class',
+  'local function': 'Function',
+  'local var': 'Variable',
+  method: 'Method',
+  module: 'Namespace',
+  namespace: 'Namespace',
+  null: 'Null',
+  number: 'Number',
+  object: 'Object',
+  operator: 'Operator',
+  package: 'Namespace',
+  parameter: 'Variable',
+  property: 'Property',
+  script: 'File',
+  setter: 'Property',
+  string: 'String',
+  struct: 'Struct',
+  type: 'Struct',
+  'type parameter': 'TypeParameter',
+  var: 'Variable',
+  variable: 'Variable',
+}
+
+export const getSymbolKind = (kind: unknown): string => {
+  if (typeof kind === 'number') {
+    return numericKinds[kind] || 'Misc'
+  }
+  if (typeof kind === 'string') {
+    return stringKinds[kind.toLowerCase()] || 'Misc'
+  }
+  return 'Misc'
+}

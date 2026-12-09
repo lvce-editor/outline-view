@@ -1,0 +1,8 @@
+export const CollapseAll = 'Collapse All'
+export const Outline = 'Outline'
+export const NoEditorOpen = 'There are no editors open that can provide outline information.'
+export const NoSymbolsFound = 'No symbols found in document.'
+export const NoProviderFound = 'The active editor cannot provide outline information.'
+export const Refresh = 'Refresh'
+export const Collapse = 'Collapse'
+export const Expand = 'Expand'
