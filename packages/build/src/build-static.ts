@@ -1,0 +1,30 @@
+import { access, cp, mkdir, readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { root } from './root.ts'
+
+const pathPrefix = '/outline-view'
+
+const sharedProcessUrl = import.meta.resolve('@lvce-editor/shared-process')
+
+const sharedProcess = await import(sharedProcessUrl)
+
+process.env.PATH_PREFIX = pathPrefix
+const { commitHash } = await sharedProcess.exportStatic({
+  root,
+  extensionPath: '',
+  testPath: '',
+})
+
+const workerPath = join(root, '.tmp', 'dist', 'dist', 'outlineViewWorkerMain.js')
+await access(workerPath)
+
+const outlineViewWorkerPath = join(root, 'dist', commitHash, 'packages', 'outline-view', 'dist', 'outlineViewWorkerMain.js')
+await mkdir(dirname(outlineViewWorkerPath), { recursive: true })
+await cp(workerPath, outlineViewWorkerPath)
+
+const indexHtml = await readFile(join(root, 'dist', 'index.html'), 'utf8')
+if (!indexHtml.includes(`${pathPrefix}/${commitHash}/`)) {
+  throw new Error(`Expected static index.html to use path prefix ${pathPrefix}`)
+}
+
+await cp(join(root, 'dist'), join(root, '.tmp', 'static'), { recursive: true })
