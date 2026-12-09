@@ -1,0 +1,14 @@
+{
+  "id": "test.outline-view-e2e",
+  "name": "Outline View E2E",
+  "browser": "main.js",
+  "contentSecurityPolicy": ["default-src 'none'"],
+  "isolated": true,
+  "activation": ["onDocumentSymbol:outline-test"],
+  "languages": [
+    {
+      "id": "outline-test",
+      "extensions": [".outline"]
+    }
+  ]
+}
