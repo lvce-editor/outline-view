@@ -8,38 +8,34 @@ import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 export const getSymbols = async (state: OutlineState, uri: string, languageId: string, text: string, documentId: number): Promise<OutlineState> => {
   const { applicationId, assetDir, collapsedKeys, focusedIndex, items: oldItems, platform, scrollTop, uri: oldUri } = state
-  try {
-    const { found, symbols: rawSymbols } = await executeDocumentSymbolProvider(
-      { documentId, languageId, text, uri },
-      assetDir,
-      platform,
-      applicationId,
-    )
-    if (!found) {
+  const result = await executeDocumentSymbolProvider({ documentId, languageId, text, uri }, assetDir, platform, applicationId)
+  switch (result.type) {
+    case 'error':
+      if (isNoProviderError(result.error)) {
+        return getEmptyState(state, uri, languageId, UiStrings.NoProviderFound)
+      }
+      return getEmptyState(state, uri, languageId, getErrorMessage(result.error))
+    case 'not-found':
       return getEmptyState(state, uri, languageId, UiStrings.NoProviderFound)
+    case 'success': {
+      const symbols = normalizeSymbols(result.symbols, text)
+      if (symbols.length === 0) {
+        return getEmptyState(state, uri, languageId, UiStrings.NoSymbolsFound)
+      }
+      const sameDocument = uri === oldUri
+      const items = getVisibleItems(symbols, collapsedKeys)
+      const focusedKey = sameDocument ? oldItems[focusedIndex]?.key : undefined
+      return {
+        ...state,
+        focusedIndex: focusedKey === undefined ? -1 : items.findIndex((item) => item.key === focusedKey),
+        items,
+        languageId,
+        loaded: true,
+        message: '',
+        scrollTop: sameDocument ? scrollTop : 0,
+        symbols,
+        uri,
+      }
     }
-    const symbols = normalizeSymbols(rawSymbols, text)
-    if (symbols.length === 0) {
-      return getEmptyState(state, uri, languageId, UiStrings.NoSymbolsFound)
-    }
-    const sameDocument = uri === oldUri
-    const items = getVisibleItems(symbols, collapsedKeys)
-    const focusedKey = sameDocument ? oldItems[focusedIndex]?.key : undefined
-    return {
-      ...state,
-      focusedIndex: focusedKey === undefined ? -1 : items.findIndex((item) => item.key === focusedKey),
-      items,
-      languageId,
-      loaded: true,
-      message: '',
-      scrollTop: sameDocument ? scrollTop : 0,
-      symbols,
-      uri,
-    }
-  } catch (error) {
-    if (isNoProviderError(error)) {
-      return getEmptyState(state, uri, languageId, UiStrings.NoProviderFound)
-    }
-    return getEmptyState(state, uri, languageId, getErrorMessage(error))
   }
 }
