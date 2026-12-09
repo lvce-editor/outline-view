@@ -8,7 +8,7 @@ export interface ActiveDocument {
   readonly uri: string
 }
 
-export const getActiveDocument = async (applicationId?: string): Promise<ActiveDocument | undefined> => {
+export const getActiveDocument = async (applicationId: string): Promise<ActiveDocument | undefined> => {
   try {
     const editorId = await RendererWorker.getActiveEditorId(applicationId)
     if (editorId === -1) {

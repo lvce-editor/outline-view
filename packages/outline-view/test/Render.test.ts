@@ -91,7 +91,7 @@ test('saveState returns collapsed keys', () => {
 
 test('create, diff and render', async () => {
   const uid = 101
-  create(uid, '', 1, 2, 300, 100, 2, '/assets')
+  create(uid, '', 1, 2, 300, 100, 2, '/assets', 'app')
   expect(getComponentState(uid)).toMatchObject({ assetDir: '/assets', height: 100, uid, width: 300, x: 1, y: 2 })
   expect(diff2(uid)).toEqual([DiffType.RenderDom, DiffType.RenderCss])
   const commands = render2(uid, [DiffType.RenderDom, DiffType.RenderCss])
@@ -123,7 +123,7 @@ test('create with application id', () => {
 })
 
 test('setComponentState validates input', async () => {
-  create(103, '', 0, 0, 10, 10, 1, '')
+  create(103, '', 0, 0, 10, 10, 1, '', 'app-2')
   await expect(setComponentState(103, null as unknown as OutlineState)).rejects.toThrow('Outline state must be an object')
   await expect(setComponentState(103, createState({ uid: 5 }))).rejects.toThrow('Outline state uid must remain 103')
   dispose(103)

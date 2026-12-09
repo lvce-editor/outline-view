@@ -30,7 +30,7 @@ export const executeDocumentSymbolProvider = async (
   document: ActiveDocument,
   assetDir: string,
   platform: number,
-  applicationId?: string,
+  applicationId: string,
 ): Promise<DocumentSymbolProviderResult> => {
   const { documentId, languageId, text, uri } = document
   const activationResult = (await ExtensionManagementWorker.invoke(

@@ -9,14 +9,10 @@ export interface OpenUriOptions {
   readonly uri: string
 }
 
-export const getActiveEditorId = (applicationId?: string): Promise<number> => {
-  return applicationId === undefined
-    ? RendererWorker.getActiveEditorId()
-    : RendererWorker.invoke('Application.execute', applicationId, 'GetActiveEditor.getActiveEditorId')
+export const getActiveEditorId = (applicationId: string): Promise<number> => {
+  return RendererWorker.invoke('Application.execute', applicationId, 'GetActiveEditor.getActiveEditorId')
 }
 
-export const openUri = async (options: OpenUriOptions, applicationId?: string): Promise<void> => {
-  await (applicationId === undefined
-    ? RendererWorker.invoke('Main.openUri', options)
-    : RendererWorker.invoke('Application.execute', applicationId, 'Main.openUri', options))
+export const openUri = async (options: OpenUriOptions, applicationId: string): Promise<void> => {
+  await RendererWorker.invoke('Application.execute', applicationId, 'Main.openUri', options)
 }
