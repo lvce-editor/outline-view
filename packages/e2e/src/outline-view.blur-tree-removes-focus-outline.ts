@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.blur-tree-removes-focus-outline'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -23,11 +23,11 @@ constant answer
   const tree = Locator('.OutlineTree')
   const items = Locator('.OutlineItem')
   await expect(items).toHaveCount(5)
-  await Command.execute('Outline.handleFocus')
+  await Outline.handleFocus()
   await expect(tree).toHaveClass('OutlineTreeFocused')
 
   // act
-  await Command.execute('Outline.handleBlur')
+  await Outline.handleBlur()
 
   // assert
   await expect(tree).toHaveAttribute('class', 'OutlineTree')

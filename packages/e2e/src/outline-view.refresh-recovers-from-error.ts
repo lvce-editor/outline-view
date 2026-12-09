@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.refresh-recovers-from-error'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -21,7 +21,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Editor.setText('function recovered\n')
 
   // act
-  await Command.execute('Outline.refresh')
+  await Outline.refresh()
 
   // assert
   await expect(message).toHaveCount(0)

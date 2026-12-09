@@ -17,6 +17,7 @@
   "devDependencies": {
     "@lvce-editor/api": "^9.58.0",
     "@lvce-editor/test-with-playwright": "22.50.0",
+    "@lvce-editor/test-worker": "^17.36.0",
     "@playwright/test": "1.65.0",
     "esbuild": "^0.28.2"
   }

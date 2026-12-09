@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.collapse-nested-keeps-sibling-expanded'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -25,7 +25,7 @@ constant version
   await expect(items).toHaveCount(6)
 
   // act
-  await Command.execute('Outline.handleClickToggle', '1')
+  await Outline.handleClickToggle(1)
 
   // assert
   await expect(items).toHaveCount(4)

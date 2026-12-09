@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.select-focused-reveals-symbol'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -22,11 +22,11 @@ constant answer
   await SideBar.open('Outline')
   const items = Locator('.OutlineItem')
   await expect(items).toHaveCount(5)
-  await Command.execute('Outline.focusLast')
-  await Command.execute('Outline.focusPrevious')
+  await Outline.focusLast()
+  await Outline.focusPrevious()
 
   // act
-  await Command.execute('Outline.selectFocused')
+  await Outline.selectFocused()
 
   // assert
   await Editor.shouldHaveSelections(new Uint32Array([3, 9, 3, 9]))

@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.focus-tree-focuses-first-item'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -25,7 +25,7 @@ constant answer
   await expect(items).toHaveCount(5)
 
   // act
-  await Command.execute('Outline.handleFocus')
+  await Outline.handleFocus()
 
   // assert
   await expect(tree).toHaveClass('OutlineTreeFocused')

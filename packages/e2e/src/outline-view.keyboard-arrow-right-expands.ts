@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.keyboard-arrow-right-expands'
 
-export const test: Test = async ({ Command, expect, FileSystem, KeyBoard, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, KeyBoard, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -21,9 +21,9 @@ constant answer
 
   await SideBar.open('Outline')
   const items = Locator('.OutlineItem')
-  await Command.execute('Outline.collapseAll')
+  await Outline.collapseAll()
   await expect(items).toHaveCount(3)
-  await Command.execute('Outline.handleFocus')
+  await Outline.handleFocus()
 
   // act
   await KeyBoard.press('ArrowRight')
