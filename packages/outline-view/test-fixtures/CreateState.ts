@@ -4,6 +4,7 @@ import { getVisibleItems } from '../src/parts/GetVisibleItems/GetVisibleItems.ts
 
 export const createState = (overrides: Partial<OutlineState> = {}): OutlineState => {
   const state: OutlineState = {
+    applicationId: 'app',
     assetDir: '',
     collapsedKeys: [],
     domRendered: false,

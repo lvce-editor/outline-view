@@ -28,10 +28,38 @@ const registerEditor = (): ReturnType<typeof EditorWorker.registerMockRpc> => {
   })
 }
 
+// All outline lookups are application scoped, so mocks route through Application.execute.
+const registerRenderer = (getEditorId: () => unknown): ReturnType<typeof RendererWorker.registerMockRpc> => {
+  return RendererWorker.registerMockRpc({
+    'Application.execute': (_applicationId: string, method: string) => {
+      if (method !== 'GetActiveEditor.getActiveEditorId') {
+        throw new Error(`Unexpected renderer method: ${method}`)
+      }
+      return getEditorId()
+    },
+  })
+}
+
+type ExtensionHandler = (...params: readonly unknown[]) => unknown
+
+const registerExtensions = (handlers: {
+  readonly [method: string]: ExtensionHandler
+}): ReturnType<typeof ExtensionManagementWorker.registerMockRpc> => {
+  return ExtensionManagementWorker.registerMockRpc({
+    'Extensions.invokeForApplication': (_applicationId: string, method: string, ...params: readonly unknown[]) => {
+      const handler = handlers[method]
+      if (!handler) {
+        throw new Error(`Unexpected extension method: ${method}`)
+      }
+      return handler(...params)
+    },
+  })
+}
+
 test('loadContent shows document symbols and restores collapsed state', async () => {
-  using rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 7 })
+  using rendererRpc = registerRenderer(() => 7)
   using editorRpc = registerEditor()
-  using extensionRpc = ExtensionManagementWorker.registerMockRpc({
+  using extensionRpc = registerExtensions({
     'Extensions.activateByEvent': () => ({}),
     'Extensions.executeLanguageProvider': () => ({ found: true, result: symbols }),
   })
@@ -39,11 +67,13 @@ test('loadContent shows document symbols and restores collapsed state', async ()
   expect(state.items.map((item) => item.name)).toEqual(['A'])
   expect(state.collapsedKeys).toEqual(['/Class:A'])
   expect(state).toMatchObject({ languageId: 'typescript', loaded: true, message: '', uri: 'file:///test.ts' })
-  expect(rendererRpc.invocations).toEqual([['GetActiveEditor.getActiveEditorId']])
+  expect(rendererRpc.invocations).toEqual([['Application.execute', 'app', 'GetActiveEditor.getActiveEditorId']])
   expect(editorRpc.invocations).toHaveLength(3)
   expect(extensionRpc.invocations).toEqual([
-    ['Extensions.activateByEvent', 'onDocumentSymbol:typescript', '/assets', 2],
+    ['Extensions.invokeForApplication', 'app', 'Extensions.activateByEvent', 'onDocumentSymbol:typescript', '/assets', 2],
     [
+      'Extensions.invokeForApplication',
+      'app',
       'Extensions.executeLanguageProvider',
       'document symbol',
       'provideDocumentSymbols',
@@ -53,7 +83,7 @@ test('loadContent shows document symbols and restores collapsed state', async ()
 })
 
 test('loadContent ignores invalid saved state', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => -1 })
+  using _rendererRpc = registerRenderer(() => -1)
   const result1 = await loadContent(createState(), null)
   expect(result1.collapsedKeys).toEqual([])
   const result2 = await loadContent(createState(), { collapsedKeys: 'x' })
@@ -61,13 +91,13 @@ test('loadContent ignores invalid saved state', async () => {
 })
 
 test('shows a message when no editor is open', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => -1 })
+  using _rendererRpc = registerRenderer(() => -1)
   const state = await refresh(createState())
   expect(state).toMatchObject({ items: [], loaded: true, message: UiStrings.NoEditorOpen, uri: '' })
 })
 
 test('shows a message when the editor uri is empty or the editor fails', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 1 })
+  using _rendererRpc = registerRenderer(() => 1)
   using _editorRpc = EditorWorker.registerMockRpc({
     'Editor.getLanguageId': () => '',
     'Editor.getText': () => '',
@@ -78,9 +108,9 @@ test('shows a message when the editor uri is empty or the editor fails', async (
 })
 
 test('shows a message when no provider is found', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 7 })
+  using _rendererRpc = registerRenderer(() => 7)
   using _editorRpc = registerEditor()
-  using _extensionRpc = ExtensionManagementWorker.registerMockRpc({
+  using _extensionRpc = registerExtensions({
     'Extensions.activateByEvent': () => undefined,
     'Extensions.executeLanguageProvider': () => ({ found: false }),
   })
@@ -89,9 +119,9 @@ test('shows a message when no provider is found', async () => {
 })
 
 test('shows a message when there are no symbols', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 7 })
+  using _rendererRpc = registerRenderer(() => 7)
   using _editorRpc = registerEditor()
-  using _extensionRpc = ExtensionManagementWorker.registerMockRpc({
+  using _extensionRpc = registerExtensions({
     'Extensions.activateByEvent': () => ({}),
     'Extensions.executeLanguageProvider': () => ({ found: true, result: [] }),
   })
@@ -100,9 +130,9 @@ test('shows a message when there are no symbols', async () => {
 })
 
 test('shows provider errors', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 7 })
+  using _rendererRpc = registerRenderer(() => 7)
   using _editorRpc = registerEditor()
-  using _extensionRpc = ExtensionManagementWorker.registerMockRpc({
+  using _extensionRpc = registerExtensions({
     'Extensions.activateByEvent': () => ({}),
     'Extensions.executeLanguageProvider': () => {
       throw new Error('provider failed')
@@ -113,9 +143,9 @@ test('shows provider errors', async () => {
 })
 
 test('treats missing provider errors as no provider', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 7 })
+  using _rendererRpc = registerRenderer(() => 7)
   using _editorRpc = registerEditor()
-  using _extensionRpc = ExtensionManagementWorker.registerMockRpc({
+  using _extensionRpc = registerExtensions({
     'Extensions.activateByEvent': () => ({}),
     'Extensions.executeLanguageProvider': () => {
       throw new Error('No document symbol provider found for typescript')
@@ -126,9 +156,9 @@ test('treats missing provider errors as no provider', async () => {
 })
 
 test('reports activation errors', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 7 })
+  using _rendererRpc = registerRenderer(() => 7)
   using _editorRpc = registerEditor()
-  using _extensionRpc = ExtensionManagementWorker.registerMockRpc({
+  using _extensionRpc = registerExtensions({
     'Extensions.activateByEvent': () => ({ error: 'activation failed' }),
   })
   const result8 = await refresh(createState())
@@ -136,9 +166,9 @@ test('reports activation errors', async () => {
 })
 
 test('reports non-string activation errors', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 7 })
+  using _rendererRpc = registerRenderer(() => 7)
   using _editorRpc = registerEditor()
-  using _extensionRpc = ExtensionManagementWorker.registerMockRpc({
+  using _extensionRpc = registerExtensions({
     'Extensions.activateByEvent': () => ({ error: { code: 1 } }),
   })
   const result9 = await refresh(createState())
@@ -160,9 +190,9 @@ test('uses application scoped commands', async () => {
 })
 
 test('refresh keeps focus and scroll for the same document', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 7 })
+  using _rendererRpc = registerRenderer(() => 7)
   using _editorRpc = registerEditor()
-  using _extensionRpc = ExtensionManagementWorker.registerMockRpc({
+  using _extensionRpc = registerExtensions({
     'Extensions.activateByEvent': () => ({}),
     'Extensions.executeLanguageProvider': () => ({ found: true, result: symbols }),
   })
@@ -178,9 +208,7 @@ test('refresh keeps focus and scroll for the same document', async () => {
 test('ignores stale refresh results', async () => {
   const { promise, resolve } = Promise.withResolvers<number>()
   const results: (number | Promise<number>)[] = [promise, -1]
-  using _rendererRpc = RendererWorker.registerMockRpc({
-    'GetActiveEditor.getActiveEditorId': () => results.shift(),
-  })
+  using _rendererRpc = registerRenderer(() => results.shift())
   const state = createState({ uid: 55 })
   const firstPromise = refresh(state)
   const second = await refresh(state)
@@ -191,13 +219,13 @@ test('ignores stale refresh results', async () => {
 })
 
 test('handleActiveEditorChange refreshes', async () => {
-  using _rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => -1 })
+  using _rendererRpc = registerRenderer(() => -1)
   const result10 = await handleActiveEditorChange(createState(), 'file:///x.ts')
   expect(result10.message).toBe(UiStrings.NoEditorOpen)
 })
 
 test('handleDiagnosticsChange only refreshes for the current document', async () => {
-  using rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => -1 })
+  using rendererRpc = registerRenderer(() => -1)
   const state = createState({ uri: 'file:///a.ts' })
   expect(await handleDiagnosticsChange(state, 'file:///b.ts')).toBe(state)
   expect(rendererRpc.invocations).toHaveLength(0)

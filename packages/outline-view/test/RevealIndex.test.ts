@@ -7,11 +7,16 @@ import { revealIndex } from '../src/parts/RevealIndex/RevealIndex.ts'
 import { createState, createTreeState } from '../test-fixtures/CreateState.ts'
 
 test('clicking an item reveals the symbol without focusing the editor', async () => {
-  using rendererRpc = RendererWorker.registerMockRpc({ 'Main.openUri': () => {} })
+  using rendererRpc = RendererWorker.registerMockRpc({ 'Application.execute': () => {} })
   const state = await handleClickItem(createTreeState(), '3')
   expect(state.focusedIndex).toBe(3)
   expect(rendererRpc.invocations).toEqual([
-    ['Main.openUri', { initialCursorPosition: { columnIndex: 0, rowIndex: 4 }, shouldFocus: false, uri: 'file:///test.ts' }],
+    [
+      'Application.execute',
+      'app',
+      'Main.openUri',
+      { initialCursorPosition: { columnIndex: 0, rowIndex: 4 }, shouldFocus: false, uri: 'file:///test.ts' },
+    ],
   ])
 })
 

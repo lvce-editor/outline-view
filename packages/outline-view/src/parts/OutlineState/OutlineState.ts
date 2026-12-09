@@ -2,7 +2,7 @@ import type { OutlineItem } from '../OutlineItem/OutlineItem.ts'
 import type { OutlineSymbol } from '../OutlineSymbol/OutlineSymbol.ts'
 
 export interface OutlineState {
-  readonly applicationId?: string
+  readonly applicationId: string
   readonly assetDir: string
   readonly collapsedKeys: readonly string[]
   readonly domRendered: boolean

@@ -10,10 +10,10 @@ export const create = (
   height: number,
   platform: number,
   assetDir: string,
-  applicationId?: string,
+  applicationId: string,
 ): void => {
   const state: OutlineState = {
-    ...(applicationId !== undefined && { applicationId }),
+    applicationId,
     assetDir,
     collapsedKeys: [],
     domRendered: false,
