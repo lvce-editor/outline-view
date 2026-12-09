@@ -8,6 +8,8 @@
   "license": "MIT",
   "devDependencies": {
     "@babel/preset-typescript": "^7.29.7",
+    "@lvce-editor/shared-process": "0.129.8",
+    "@lvce-editor/static-server": "0.129.8",
     "@rollup/plugin-babel": "^7.2.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@types/node": "^22.14.1",
