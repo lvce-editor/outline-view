@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.click-nested-item-reveals-symbol'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -24,7 +24,7 @@ constant answer
   await expect(items).toHaveCount(5)
 
   // act
-  await Command.execute('Outline.handleClickItem', '1')
+  await Outline.handleClickItem(1)
 
   // assert
   await Editor.shouldHaveSelections(new Uint32Array([1, 9, 1, 9]))

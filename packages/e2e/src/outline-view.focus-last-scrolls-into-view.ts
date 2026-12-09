@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.focus-last-scrolls-into-view'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -219,7 +219,7 @@ function item199
   await expect(items).toHaveAttribute('aria-label', 'item0')
 
   // act
-  await Command.execute('Outline.focusLast')
+  await Outline.focusLast()
 
   // assert
   const focused = Locator('.OutlineItem.TreeItemActive')

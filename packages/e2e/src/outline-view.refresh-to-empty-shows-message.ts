@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.refresh-to-empty-shows-message'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -25,7 +25,7 @@ constant answer
   await Editor.setText('')
 
   // act
-  await Command.execute('Outline.refresh')
+  await Outline.refresh()
 
   // assert
   await expect(items).toHaveCount(0)

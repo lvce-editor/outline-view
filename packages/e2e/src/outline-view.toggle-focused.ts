@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.toggle-focused'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -22,10 +22,10 @@ constant answer
   await SideBar.open('Outline')
   const items = Locator('.OutlineItem')
   await expect(items).toHaveCount(5)
-  await Command.execute('Outline.focusFirst')
+  await Outline.focusFirst()
 
   // act
-  await Command.execute('Outline.toggleFocused')
+  await Outline.toggleFocused()
 
   // assert
   await expect(items).toHaveCount(3)
@@ -33,7 +33,7 @@ constant answer
   await expect(item0).toHaveAttribute('aria-expanded', 'false')
 
   // act
-  await Command.execute('Outline.toggleFocused')
+  await Outline.toggleFocused()
 
   // assert
   await expect(items).toHaveCount(5)

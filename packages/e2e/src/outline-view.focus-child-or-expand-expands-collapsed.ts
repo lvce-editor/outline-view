@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.focus-child-or-expand-expands-collapsed'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -21,12 +21,12 @@ constant answer
 
   await SideBar.open('Outline')
   const items = Locator('.OutlineItem')
-  await Command.execute('Outline.collapseAll')
+  await Outline.collapseAll()
   await expect(items).toHaveCount(3)
-  await Command.execute('Outline.focusFirst')
+  await Outline.focusFirst()
 
   // act
-  await Command.execute('Outline.focusChildOrExpand')
+  await Outline.focusChildOrExpand()
 
   // assert
   await expect(items).toHaveCount(5)

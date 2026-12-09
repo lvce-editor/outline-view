@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.collapse-via-toggle-click'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -24,7 +24,7 @@ constant answer
   await expect(items).toHaveCount(5)
 
   // act
-  await Command.execute('Outline.handleClickToggle', '0')
+  await Outline.handleClickToggle(0)
 
   // assert
   await expect(items).toHaveCount(3)

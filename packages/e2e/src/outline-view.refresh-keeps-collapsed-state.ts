@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'outline-view.refresh-keeps-collapsed-state'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Outline, SideBar, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -21,12 +21,12 @@ constant answer
 
   await SideBar.open('Outline')
   const items = Locator('.OutlineItem')
-  await Command.execute('Outline.handleClickToggle', '0')
+  await Outline.handleClickToggle(0)
   await expect(items).toHaveCount(3)
   await Editor.setText('class Greeter\n  method greet\n  method wave\nfunction extra\n')
 
   // act
-  await Command.execute('Outline.refresh')
+  await Outline.refresh()
 
   // assert
   await expect(items).toHaveCount(2)
