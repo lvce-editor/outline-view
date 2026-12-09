@@ -52,3 +52,13 @@ test('parseIndex', () => {
   expect(parseIndex('x')).toBe(-1)
   expect(parseIndex(null)).toBe(-1)
 })
+
+test('selectFocused reveals the focused symbol in the workbench without an application id', async () => {
+  using rendererRpc = RendererWorker.registerMockRpc({ 'Main.openUri': () => {} })
+  // The workbench layout does not register a renderer application, so the id is missing at runtime.
+  const applicationId = undefined as unknown as string
+  await Navigate.selectFocused(createTreeState({ applicationId, focusedIndex: 1 }))
+  expect(rendererRpc.invocations).toEqual([
+    ['Main.openUri', { initialCursorPosition: { columnIndex: 0, rowIndex: 1 }, shouldFocus: false, uri: 'file:///test.ts' }],
+  ])
+})

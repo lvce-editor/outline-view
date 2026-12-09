@@ -234,3 +234,28 @@ test('handleDiagnosticsChange only refreshes for the current document', async ()
   const result12 = await handleDiagnosticsChange(state)
   expect(result12.message).toBe(UiStrings.NoEditorOpen)
 })
+
+// The workbench layout does not register a renderer application, so the id is missing at runtime.
+const workbenchApplicationId = undefined as unknown as string
+
+test('refresh shows document symbols in the workbench without an application id', async () => {
+  using rendererRpc = RendererWorker.registerMockRpc({ 'GetActiveEditor.getActiveEditorId': () => 7 })
+  using editorRpc = registerEditor()
+  using extensionRpc = ExtensionManagementWorker.registerMockRpc({
+    'Extensions.activateByEvent': () => ({}),
+    'Extensions.executeLanguageProvider': () => ({ found: true, result: symbols }),
+  })
+  const state = await refresh(createState({ applicationId: workbenchApplicationId, assetDir: '/assets', platform: 2 }))
+  expect(state.items.map((item) => item.name)).toEqual(['A', 'run'])
+  expect(rendererRpc.invocations).toEqual([['GetActiveEditor.getActiveEditorId']])
+  expect(editorRpc.invocations.length).toBeGreaterThan(0)
+  expect(extensionRpc.invocations).toEqual([
+    ['Extensions.activateByEvent', 'onDocumentSymbol:typescript', '/assets', 2],
+    [
+      'Extensions.executeLanguageProvider',
+      'document symbol',
+      'provideDocumentSymbols',
+      { documentId: 7, languageId: 'typescript', text, uri: 'file:///test.ts' },
+    ],
+  ])
+})

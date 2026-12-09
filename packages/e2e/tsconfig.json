@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "noFallthroughCasesInSwitch": true,
+    "libReplacement": false,
+    "target": "esnext",
+    "lib": ["esnext", "webworker"],
+    "checkJs": true,
+    "module": "nodenext",
+    "types": ["node"],
+    "moduleResolution": "nodenext",
+    "rootDir": ".",
+    "skipLibCheck": false,
+    "noEmit": true,
+    "allowSyntheticDefaultImports": true,
+    "isolatedModules": true,
+    "assumeChangesOnlyAffectDirectDependencies": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "composite": true,
+    "allowImportingTsExtensions": true,
+    "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+    "noUncheckedSideEffectImports": true,
+    "noUnusedParameters": true,
+    "noUnusedLocals": true
+  },
+  "include": ["src", "extension", "scripts"],
+  "exclude": [".tmp"]
+}
