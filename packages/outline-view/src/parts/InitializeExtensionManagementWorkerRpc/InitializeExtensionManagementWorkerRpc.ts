@@ -7,14 +7,10 @@ const send = (port: MessagePort): Promise<void> => {
 }
 
 export const initializeExtensionManagementWorkerRpc = (): Rpc => {
-  try {
-    const rpc = LazyTransferMessagePortRpcParent.create({
-      commandMap: {},
-      send,
-    })
-    ExtensionManagementWorker.set(rpc)
-    return rpc
-  } catch (error) {
-    throw new VError(error, `Failed to create extension management worker rpc`)
-  }
+  const rpc = LazyTransferMessagePortRpcParent.create({
+    commandMap: {},
+    send,
+  })
+  ExtensionManagementWorker.set(rpc)
+  return rpc
 }
