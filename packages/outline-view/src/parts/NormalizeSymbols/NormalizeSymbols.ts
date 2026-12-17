@@ -49,9 +49,8 @@ const normalizeLevel = (symbols: unknown, lineStarts: readonly number[], parentK
     }
     valid.push({ offset, symbol })
   }
-  valid.sort(compareOffsets)
   const seenKeys = new Map<string, number>()
-  return valid.map(({ offset, symbol }) => {
+  return valid.toSorted(compareOffsets).map(({ offset, symbol }) => {
     const kind = getSymbolKind(symbol.kind)
     const name = symbol.name as string
     const baseKey = `${parentKey}/${kind}:${name}`
