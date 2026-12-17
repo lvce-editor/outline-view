@@ -9,3 +9,7 @@ export const startRequest = (uid: number): number => {
 export const isLatestRequest = (uid: number, request: number): boolean => {
   return latestRequestByUid.get(uid) === request
 }
+
+export const removeRequests = (uid: number): void => {
+  latestRequestByUid.delete(uid)
+}

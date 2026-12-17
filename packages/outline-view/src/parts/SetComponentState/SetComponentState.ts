@@ -3,6 +3,7 @@ import { getVisibleItems } from '../GetVisibleItems/GetVisibleItems.ts'
 import * as OutlineStates from '../OutlineStates/OutlineStates.ts'
 
 const applyComponentState = (currentState: OutlineState, state: OutlineState): OutlineState => {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- state arrives over RPC and is validated at runtime
   if (!state || typeof state !== 'object' || Array.isArray(state)) {
     throw new TypeError('Outline state must be an object')
   }

@@ -7,7 +7,7 @@ const document = { documentId: 3, languageId: 'typescript', text: 'let a', uri: 
 type ExtensionHandler = (...params: readonly unknown[]) => unknown
 
 const registerExtensions = (handlers: {
-  readonly [method: string]: ExtensionHandler
+  readonly [method: string]: ExtensionHandler | undefined
 }): ReturnType<typeof ExtensionManagementWorker.registerMockRpc> => {
   return ExtensionManagementWorker.registerMockRpc({
     'Extensions.invokeForApplication': (_applicationId: string, method: string, ...params: readonly unknown[]) => {

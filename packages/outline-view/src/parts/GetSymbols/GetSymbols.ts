@@ -26,6 +26,7 @@ export const getSymbols = async (state: OutlineState, uri: string, languageId: s
       const items = getVisibleItems(symbols, collapsedKeys)
       const focusedKey = sameDocument ? oldItems[focusedIndex]?.key : undefined
       return {
+        // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- refreshOutline discards results of superseded requests via OutlineRequest.isLatestRequest
         ...state,
         focusedIndex: focusedKey === undefined ? -1 : items.findIndex((item) => item.key === focusedKey),
         items,

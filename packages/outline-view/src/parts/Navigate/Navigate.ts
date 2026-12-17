@@ -1,3 +1,4 @@
+import type { OutlineItem } from '../OutlineItem/OutlineItem.ts'
 import type { OutlineState } from '../OutlineState/OutlineState.ts'
 import { ensureVisible } from '../EnsureVisible/EnsureVisible.ts'
 import { revealIndex } from '../RevealIndex/RevealIndex.ts'
@@ -45,7 +46,7 @@ const getParentIndex = (state: OutlineState, index: number): number => {
 
 export const focusParentOrCollapse = (state: OutlineState): OutlineState => {
   const { focusedIndex, items } = state
-  const item = items[focusedIndex]
+  const item = items[focusedIndex] as OutlineItem | undefined
   if (!item) {
     return focusFirst(state)
   }
@@ -61,7 +62,7 @@ export const focusParentOrCollapse = (state: OutlineState): OutlineState => {
 
 export const focusChildOrExpand = (state: OutlineState): OutlineState => {
   const { focusedIndex, items } = state
-  const item = items[focusedIndex]
+  const item = items[focusedIndex] as OutlineItem | undefined
   if (!item) {
     return focusFirst(state)
   }
