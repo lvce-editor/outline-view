@@ -1,6 +1,5 @@
 import { type Rpc, LazyTransferMessagePortRpcParent } from '@lvce-editor/rpc'
 import { EditorWorker, RendererWorker } from '@lvce-editor/rpc-registry'
-import { VError } from '@lvce-editor/verror'
 
 const send = (port: MessagePort): Promise<void> => {
   return RendererWorker.sendMessagePortToEditorWorker(port, 0)
