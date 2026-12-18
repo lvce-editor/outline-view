@@ -23,8 +23,9 @@ constant answer
   const items = Locator('.OutlineItem')
   await expect(items).toHaveCount(5)
   await Outline.handleFocus()
-  await KeyBoard.press('End')
   const focusedItem = Locator('.OutlineItem.OutlineItemFocused')
+  await expect(focusedItem).toHaveAttribute('aria-label', 'Greeter')
+  await KeyBoard.press('End')
   await expect(focusedItem).toHaveAttribute('aria-label', 'answer')
 
   // act
