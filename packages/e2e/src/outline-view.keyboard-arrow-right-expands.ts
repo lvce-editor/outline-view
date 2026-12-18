@@ -24,6 +24,8 @@ constant answer
   await Outline.collapseAll()
   await expect(items).toHaveCount(3)
   await Outline.handleFocus()
+  const focusedItem = Locator('.OutlineItem.OutlineItemFocused')
+  await expect(focusedItem).toHaveAttribute('aria-label', 'Greeter')
 
   // act
   await KeyBoard.press('ArrowRight')
