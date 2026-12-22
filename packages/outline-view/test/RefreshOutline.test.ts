@@ -64,12 +64,12 @@ test('loadContent shows document symbols and restores collapsed state', async ()
     'Extensions.executeLanguageProvider': () => ({ found: true, result: symbols }),
   })
   const state = await loadContent(createState({ assetDir: '/assets', platform: 2 }), { collapsedKeys: ['/Class:A', 1] })
-  expect(state.items.map((item) => item.name)).toEqual(['A'])
-  expect(state.collapsedKeys).toEqual(['/Class:A'])
+  expect(state.items.map((item) => item.name)).toStrictEqual(['A'])
+  expect(state.collapsedKeys).toStrictEqual(['/Class:A'])
   expect(state).toMatchObject({ languageId: 'typescript', loaded: true, message: '', uri: 'file:///test.ts' })
-  expect(rendererRpc.invocations).toEqual([['Application.execute', 'app', 'GetActiveEditor.getActiveEditorId']])
+  expect(rendererRpc.invocations).toStrictEqual([['Application.execute', 'app', 'GetActiveEditor.getActiveEditorId']])
   expect(editorRpc.invocations).toHaveLength(3)
-  expect(extensionRpc.invocations).toEqual([
+  expect(extensionRpc.invocations).toStrictEqual([
     ['Extensions.invokeForApplication', 'app', 'Extensions.activateByEvent', 'onDocumentSymbol:typescript', '/assets', 2],
     [
       'Extensions.invokeForApplication',
@@ -85,9 +85,9 @@ test('loadContent shows document symbols and restores collapsed state', async ()
 test('loadContent ignores invalid saved state', async () => {
   using _rendererRpc = registerRenderer(() => -1)
   const result1 = await loadContent(createState(), null)
-  expect(result1.collapsedKeys).toEqual([])
+  expect(result1.collapsedKeys).toStrictEqual([])
   const result2 = await loadContent(createState(), { collapsedKeys: 'x' })
-  expect(result2.collapsedKeys).toEqual([])
+  expect(result2.collapsedKeys).toStrictEqual([])
 })
 
 test('shows a message when no editor is open', async () => {
@@ -185,8 +185,8 @@ test('uses application scoped commands', async () => {
   })
   const state = await refresh(createState({ applicationId: 'app' }))
   expect(state.items).toHaveLength(2)
-  expect(rendererRpc.invocations).toEqual([['Application.execute', 'app', 'GetActiveEditor.getActiveEditorId']])
-  expect(extensionRpc.invocations[0].slice(0, 3)).toEqual(['Extensions.invokeForApplication', 'app', 'Extensions.activateByEvent'])
+  expect(rendererRpc.invocations).toStrictEqual([['Application.execute', 'app', 'GetActiveEditor.getActiveEditorId']])
+  expect(extensionRpc.invocations[0].slice(0, 3)).toStrictEqual(['Extensions.invokeForApplication', 'app', 'Extensions.activateByEvent'])
 })
 
 test('refresh keeps focus and scroll for the same document', async () => {
@@ -246,10 +246,10 @@ test('refresh shows document symbols in the workbench without an application id'
     'Extensions.executeLanguageProvider': () => ({ found: true, result: symbols }),
   })
   const state = await refresh(createState({ applicationId: workbenchApplicationId, assetDir: '/assets', platform: 2 }))
-  expect(state.items.map((item) => item.name)).toEqual(['A', 'run'])
-  expect(rendererRpc.invocations).toEqual([['GetActiveEditor.getActiveEditorId']])
+  expect(state.items.map((item) => item.name)).toStrictEqual(['A', 'run'])
+  expect(rendererRpc.invocations).toStrictEqual([['GetActiveEditor.getActiveEditorId']])
   expect(editorRpc.invocations.length).toBeGreaterThan(0)
-  expect(extensionRpc.invocations).toEqual([
+  expect(extensionRpc.invocations).toStrictEqual([
     ['Extensions.activateByEvent', 'onDocumentSymbol:typescript', '/assets', 2],
     [
       'Extensions.executeLanguageProvider',

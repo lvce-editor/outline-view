@@ -15,7 +15,7 @@ test('returns undefined when there is no active editor', async () => {
     'Application.execute': () => -1,
   })
   expect(await getActiveDocument('app')).toBeUndefined()
-  expect(rendererRpc.invocations).toEqual([['Application.execute', 'app', 'GetActiveEditor.getActiveEditorId']])
+  expect(rendererRpc.invocations).toStrictEqual([['Application.execute', 'app', 'GetActiveEditor.getActiveEditorId']])
 })
 
 test('returns undefined when the active editor has no uri', async () => {
@@ -33,7 +33,7 @@ test('returns the active document', async () => {
     'Application.execute': () => 4,
   })
   using editorRpc = registerEditor('file:///a.ts')
-  expect(await getActiveDocument('app')).toEqual({
+  expect(await getActiveDocument('app')).toStrictEqual({
     documentId: 4,
     languageId: 'typescript',
     text: 'const a = 1\n',

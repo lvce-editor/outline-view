@@ -4,7 +4,7 @@ import { getActionVirtualDom } from '../src/parts/GetActionVirtualDom/GetActionV
 
 test('renders a button and a mask icon for an action', () => {
   const dom = getActionVirtualDom({ command: 1, icon: 'Refresh', name: 'refresh', title: 'Refresh' })
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       ariaLabel: 'Refresh',
       childCount: 1,

@@ -9,9 +9,9 @@ test('applies visible items derived from symbols and collapsed keys', async () =
   create(401, '', 0, 0, 100, 100, 1, '', 'app')
   const symbols = [symbol('A', 'Class', 0, [symbol('a1', 'Method', 1, [], '/Class:A')])]
   await setComponentState(401, createState({ collapsedKeys: [], symbols, uid: 401 }))
-  expect(OutlineStates.get(401).newState.items.map((item) => item.name)).toEqual(['A', 'a1'])
+  expect(OutlineStates.get(401).newState.items.map((item) => item.name)).toStrictEqual(['A', 'a1'])
   await setComponentState(401, createState({ collapsedKeys: ['/Class:A'], symbols, uid: 401 }))
-  expect(OutlineStates.get(401).newState.items.map((item) => item.name)).toEqual(['A'])
+  expect(OutlineStates.get(401).newState.items.map((item) => item.name)).toStrictEqual(['A'])
   dispose(401)
 })
 

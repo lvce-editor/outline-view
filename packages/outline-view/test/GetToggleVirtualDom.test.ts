@@ -9,7 +9,7 @@ const [parentCollapsed] = getVisibleItems([symbol('A', 'Class', 0, [symbol('a1',
 const [leaf] = getVisibleItems([symbol('B', 'Function', 2)], [])
 
 test('renders an empty placeholder for items without children', () => {
-  expect(getToggleVirtualDom(leaf, 5)).toEqual({
+  expect(getToggleVirtualDom(leaf, 5)).toStrictEqual({
     childCount: 0,
     className: 'OutlineToggle',
     role: 'none',

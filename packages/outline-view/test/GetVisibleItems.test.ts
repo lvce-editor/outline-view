@@ -6,7 +6,7 @@ import { createTreeState } from '../test-fixtures/CreateState.ts'
 test('flattens expanded symbols', () => {
   const { symbols } = createTreeState()
   const items = getVisibleItems(symbols, [])
-  expect(items.map((item) => [item.name, item.depth, item.posInSet, item.setSize, item.expanded, item.hasChildren])).toEqual([
+  expect(items.map((item) => [item.name, item.depth, item.posInSet, item.setSize, item.expanded, item.hasChildren])).toStrictEqual([
     ['A', 0, 1, 3, true, true],
     ['a1', 1, 1, 2, false, false],
     ['a2', 1, 2, 2, false, false],
@@ -19,6 +19,6 @@ test('flattens expanded symbols', () => {
 test('hides children of collapsed symbols', () => {
   const { symbols } = createTreeState()
   const items = getVisibleItems(symbols, getParentKeys(symbols))
-  expect(items.map((item) => item.name)).toEqual(['A', 'B', 'C'])
-  expect(getParentKeys(symbols)).toEqual(['/Class:A', '/Class:C'])
+  expect(items.map((item) => item.name)).toStrictEqual(['A', 'B', 'C'])
+  expect(getParentKeys(symbols)).toStrictEqual(['/Class:A', '/Class:C'])
 })
