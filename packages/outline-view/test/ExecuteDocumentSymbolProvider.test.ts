@@ -29,8 +29,8 @@ test('returns success with the provider symbols', async () => {
     'Extensions.activateByEvent': () => ({}),
     'Extensions.executeLanguageProvider': () => ({ found: true, result: ['a'] }),
   })
-  expect(await run()).toEqual({ symbols: ['a'], type: 'success' })
-  expect(extensionRpc.invocations[0]).toEqual([
+  expect(await run()).toStrictEqual({ symbols: ['a'], type: 'success' })
+  expect(extensionRpc.invocations[0]).toStrictEqual([
     'Extensions.invokeForApplication',
     'app',
     'Extensions.activateByEvent',
@@ -45,7 +45,7 @@ test('returns not-found when the provider is missing', async () => {
     'Extensions.activateByEvent': () => undefined,
     'Extensions.executeLanguageProvider': () => ({ found: false }),
   })
-  expect(await run()).toEqual({ type: 'not-found' })
+  expect(await run()).toStrictEqual({ type: 'not-found' })
 })
 
 test('returns an activation error object as an error value', async () => {
@@ -102,5 +102,5 @@ test('ignores falsy activation errors', async () => {
     'Extensions.activateByEvent': () => ({ error: '' }),
     'Extensions.executeLanguageProvider': () => ({ found: true, result: [] }),
   })
-  expect(await run()).toEqual({ symbols: [], type: 'success' })
+  expect(await run()).toStrictEqual({ symbols: [], type: 'success' })
 })

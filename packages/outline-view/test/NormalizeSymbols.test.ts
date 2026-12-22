@@ -23,7 +23,7 @@ test('normalizes nested symbols and sorts by position', () => {
     ],
     text,
   )
-  expect(symbols).toEqual([
+  expect(symbols).toStrictEqual([
     {
       children: [
         { children: [], columnIndex: 2, detail: '', key: '/Class:A/Method:run', kind: 'Method', name: 'run', rowIndex: 1 },
@@ -41,6 +41,6 @@ test('normalizes nested symbols and sorts by position', () => {
 })
 
 test('ignores invalid symbols', () => {
-  expect(normalizeSymbols(undefined, '')).toEqual([])
-  expect(normalizeSymbols([null, 1, { name: 1 }, { name: 'x' }, { name: 'y', startOffset: NaN }], '')).toEqual([])
+  expect(normalizeSymbols(undefined, '')).toStrictEqual([])
+  expect(normalizeSymbols([null, 1, { name: 1 }, { name: 'x' }, { name: 'y', startOffset: NaN }], '')).toStrictEqual([])
 })

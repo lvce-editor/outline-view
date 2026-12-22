@@ -27,13 +27,13 @@ const getText = (dom: readonly VirtualDomNode[]): readonly unknown[] => {
 
 test('renders a message when there are no items', () => {
   const dom = getComponentDom(createState({ message: 'No symbols found in document.' }))
-  expect(getText(dom)).toEqual(['No symbols found in document.'])
+  expect(getText(dom)).toStrictEqual(['No symbols found in document.'])
   expect(dom[1]).toMatchObject({ className: 'OutlineMessage', role: 'status' })
 })
 
 test('renders a tree of items', () => {
   const dom = getComponentDom(createTreeState({ focusedIndex: 1, hasFocus: true }))
-  expect(getText(dom)).toEqual(['A', 'a1', 'a2', 'B', 'C', 'c1'])
+  expect(getText(dom)).toStrictEqual(['A', 'a1', 'a2', 'B', 'C', 'c1'])
   expect(dom[1]).toMatchObject({ className: 'OutlineTree OutlineTreeFocused', role: 'tree' })
   const rows = dom.filter((node) => node.role === 'treeitem')
   expect(rows[0]).toMatchObject({ ariaExpanded: true, ariaLevel: 1, 'data-index': 0, paddingLeft: '4px' })
@@ -44,7 +44,7 @@ test('renders a tree of items', () => {
 test('renders details and inactive focus', () => {
   const symbols = [{ ...symbol('x', 'Variable', 0), detail: 'number' }]
   const dom = getComponentDom(createState({ focusedIndex: 0, items: getVisibleItems(symbols, []), symbols }))
-  expect(getText(dom)).toEqual(['x', 'number'])
+  expect(getText(dom)).toStrictEqual(['x', 'number'])
   expect(dom[3]).toMatchObject({ childCount: 4, className: 'TreeItem OutlineItem TreeItemActive' })
   expect(dom[1].className).toBe('OutlineTree')
 })
@@ -52,26 +52,26 @@ test('renders details and inactive focus', () => {
 test('renders only visible rows with a scrollbar', () => {
   const symbols = Array.from({ length: 50 }, (_, index) => symbol(`item${index}`, 'Variable', index))
   const dom = getComponentDom(createState({ height: 44, items: getVisibleItems(symbols, []), scrollTop: 33, symbols }))
-  expect(getText(dom)).toEqual(['item1', 'item2', 'item3'])
+  expect(getText(dom)).toStrictEqual(['item1', 'item2', 'item3'])
   expect(dom[2]).toMatchObject({ marginTop: '-11px' })
   expect(dom.at(-1)).toMatchObject({ className: 'OutlineScrollBarThumb', height: '20px' })
 })
 
 test('scrollbar is hidden when content fits', () => {
-  expect(getScrollBarVirtualDom(10, 20, 0)).toEqual([])
-  expect(getScrollBarVirtualDom(10, 0, 0)).toEqual([])
+  expect(getScrollBarVirtualDom(10, 20, 0)).toStrictEqual([])
+  expect(getScrollBarVirtualDom(10, 0, 0)).toStrictEqual([])
 })
 
 test('renders actions', () => {
   const dom = getActionsVirtualDom(true)
   expect(dom[0]).toMatchObject({ childCount: 2, role: 'toolbar' })
-  expect(dom.filter((node) => node.type === VirtualDomElements.Button).map((node) => node.name)).toEqual(['collapseAll', 'refresh'])
+  expect(dom.filter((node) => node.type === VirtualDomElements.Button).map((node) => node.name)).toStrictEqual(['collapseAll', 'refresh'])
   expect(getActionsVirtualDom(false)[0]).toMatchObject({ childCount: 1 })
 })
 
 test('event listeners and keybindings', () => {
   const listeners = renderEventListeners()
-  expect(listeners.map((listener) => listener.params[0])).toEqual([
+  expect(listeners.map((listener) => listener.params[0])).toStrictEqual([
     'handleClickItem',
     'handleClickToggle',
     'handleWheel',
@@ -86,32 +86,33 @@ test('event listeners and keybindings', () => {
 })
 
 test('saveState returns collapsed keys', () => {
-  expect(saveState(createTreeState({ collapsedKeys: ['/Class:A'] }))).toEqual({ collapsedKeys: ['/Class:A'] })
+  expect(saveState(createTreeState({ collapsedKeys: ['/Class:A'] }))).toStrictEqual({ collapsedKeys: ['/Class:A'] })
 })
 
 test('create, diff and render', async () => {
   const uid = 101
   create(uid, '', 1, 2, 300, 100, 2, '/assets', 'app')
   expect(getComponentState(uid)).toMatchObject({ assetDir: '/assets', height: 100, uid, width: 300, x: 1, y: 2 })
-  expect(diff2(uid)).toEqual([DiffType.RenderDom, DiffType.RenderCss])
+  expect(diff2(uid)).toStrictEqual([DiffType.RenderDom, DiffType.RenderCss])
   const commands = render2(uid, [DiffType.RenderDom, DiffType.RenderCss])
   expect(commands[0][0]).toBe(ViewletCommand.SetDom2)
-  expect(commands[1]).toEqual([ViewletCommand.SetCss, uid, 'width:300px;height:100px;overflow:hidden;'])
+  expect(commands[1]).toStrictEqual([ViewletCommand.SetCss, uid, 'width:300px;height:100px;overflow:hidden;'])
 
   const tree = createTreeState({ uid })
   await setComponentState(uid, { ...tree, hasFocus: true, items: [], scrollTop: 500 })
   expect(getComponentState(uid).items).toHaveLength(6)
-  expect(diff2(uid)).toEqual([DiffType.RenderIncremental, DiffType.RenderFocusContext, DiffType.RenderCss])
+  expect(diff2(uid)).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderFocusContext, DiffType.RenderCss])
   expect(getComponentState(uid).scrollTop).toBe(0)
   const incremental = render2(uid, [DiffType.RenderIncremental, DiffType.RenderFocusContext])
   expect(incremental[0][0]).toBe(ViewletCommand.SetPatches)
-  expect(incremental[1]).toEqual([ViewletCommand.SetFocusContext, uid, WhenExpression.FocusOutline])
+  expect(incremental[1]).toStrictEqual([ViewletCommand.SetFocusContext, uid, WhenExpression.FocusOutline])
   expect(renderActions(uid)[0]).toMatchObject({ childCount: 2 })
 
   await setComponentState(uid, { ...getComponentState(uid), hasFocus: false })
   const blurCommands = render2(uid, diff2(uid))
-  expect(blurCommands[1]).toEqual(['Viewlet.unsetAdditionalFocus', uid, WhenExpression.FocusOutline])
-  expect(render2(uid, [DiffType.RenderFocusContext])).toEqual([[]])
+  expect(blurCommands[1]).toStrictEqual(['Viewlet.unsetAdditionalFocus', uid, WhenExpression.FocusOutline])
+  // render2 also renders what diff2 reports, which is always at least an incremental DOM update
+  expect(render2(uid, [DiffType.RenderFocusContext])).toStrictEqual([[], [ViewletCommand.SetPatches, uid, []]])
   dispose(uid)
   expect(OutlineStates.get(uid)).toBeUndefined()
 })

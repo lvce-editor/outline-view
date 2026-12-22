@@ -10,7 +10,7 @@ test('clicking an item reveals the symbol without focusing the editor', async ()
   using rendererRpc = RendererWorker.registerMockRpc({ 'Application.execute': () => {} })
   const state = await handleClickItem(createTreeState(), '3')
   expect(state.focusedIndex).toBe(3)
-  expect(rendererRpc.invocations).toEqual([
+  expect(rendererRpc.invocations).toStrictEqual([
     [
       'Application.execute',
       'app',
@@ -29,7 +29,7 @@ test('clicking an invalid index does nothing', async () => {
 test('selectFocused reveals the focused symbol in an application', async () => {
   using rendererRpc = RendererWorker.registerMockRpc({ 'Application.execute': () => {} })
   await Navigate.selectFocused(createTreeState({ applicationId: 'app', focusedIndex: 1 }))
-  expect(rendererRpc.invocations).toEqual([
+  expect(rendererRpc.invocations).toStrictEqual([
     [
       'Application.execute',
       'app',
@@ -58,7 +58,7 @@ test('selectFocused reveals the focused symbol in the workbench without an appli
   // The workbench layout does not register a renderer application, so the id is missing at runtime.
   const applicationId = undefined as unknown as string
   await Navigate.selectFocused(createTreeState({ applicationId, focusedIndex: 1 }))
-  expect(rendererRpc.invocations).toEqual([
+  expect(rendererRpc.invocations).toStrictEqual([
     ['Main.openUri', { initialCursorPosition: { columnIndex: 0, rowIndex: 1 }, shouldFocus: false, uri: 'file:///test.ts' }],
   ])
 })

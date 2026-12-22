@@ -11,7 +11,7 @@ test('keeps focus on the same item when collapsing its parent', () => {
   const items = getVisibleItems(symbols, [])
   const state = createState({ focusedIndex: 2, items, symbols })
   const result = updateItems(state, [])
-  expect(result.collapsedKeys).toEqual([])
+  expect(result.collapsedKeys).toStrictEqual([])
   expect(result.focusedIndex).toBe(2)
   expect(result.items).toHaveLength(4)
 })
@@ -20,7 +20,7 @@ test('moves focus to the item with the same key after collapsing', () => {
   const items = getVisibleItems(symbols, [])
   const state = createState({ focusedIndex: 3, items, symbols })
   const result = updateItems(state, ['/Class:A'])
-  expect(result.items.map((item) => item.name)).toEqual(['A', 'B'])
+  expect(result.items.map((item) => item.name)).toStrictEqual(['A', 'B'])
   expect(result.focusedIndex).toBe(1)
 })
 

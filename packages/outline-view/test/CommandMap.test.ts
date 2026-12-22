@@ -21,6 +21,6 @@ test('getCommandIds lists registered commands', () => {
 test('getComponentDom and saveState by uid', () => {
   create(201, '', 0, 0, 100, 100, 1, '', 'app')
   expect(commandMap['Outline.getComponentDom'](201)[0]).toMatchObject({ className: 'Viewlet Outline' })
-  expect(commandMap['Outline.saveState'](201)).toEqual({ collapsedKeys: [] })
+  expect(commandMap['Outline.saveState'](201)).toStrictEqual({ collapsedKeys: [] })
   dispose(201)
 })

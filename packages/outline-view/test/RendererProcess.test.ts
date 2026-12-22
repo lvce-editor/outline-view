@@ -12,5 +12,5 @@ test('sets the renderer process rpc', async () => {
   }
   OutlineRendererProcess.set(rpc as never)
   expect(await RendererProcess.invoke('Test.method', 1)).toBe('ok')
-  expect(calls).toEqual([['Test.method', 1]])
+  expect(calls).toStrictEqual([['Test.method', 1]])
 })

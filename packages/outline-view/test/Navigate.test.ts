@@ -37,8 +37,8 @@ test('navigation is a no-op without items', () => {
 
 test('focusParentOrCollapse collapses an expanded item', () => {
   const state = Navigate.focusParentOrCollapse(createTreeState({ focusedIndex: 0 }))
-  expect(state.items.map((item) => item.name)).toEqual(['A', 'B', 'C', 'c1'])
-  expect(state.collapsedKeys).toEqual(['/Class:A'])
+  expect(state.items.map((item) => item.name)).toStrictEqual(['A', 'B', 'C', 'c1'])
+  expect(state.collapsedKeys).toStrictEqual(['/Class:A'])
   expect(state.focusedIndex).toBe(0)
 })
 
@@ -58,7 +58,7 @@ test('focusParentOrCollapse without focus focuses first item', () => {
 test('focusChildOrExpand expands then moves to first child', () => {
   let state = createTreeState({ collapsedKeys: ['/Class:A'], focusedIndex: 0 })
   state = Navigate.focusChildOrExpand(state)
-  expect(state.items.map((item) => item.name)).toEqual(['A', 'a1', 'a2', 'B', 'C', 'c1'])
+  expect(state.items.map((item) => item.name)).toStrictEqual(['A', 'a1', 'a2', 'B', 'C', 'c1'])
   expect(state.focusedIndex).toBe(0)
   state = Navigate.focusChildOrExpand(state)
   expect(state.focusedIndex).toBe(1)
@@ -71,13 +71,13 @@ test('focusChildOrExpand without focus focuses first item', () => {
 
 test('toggleFocused toggles the focused item', () => {
   const state = Navigate.toggleFocused(createTreeState({ focusedIndex: 4 }))
-  expect(state.collapsedKeys).toEqual(['/Class:C'])
-  expect(Navigate.toggleFocused(state).collapsedKeys).toEqual([])
+  expect(state.collapsedKeys).toStrictEqual(['/Class:C'])
+  expect(Navigate.toggleFocused(state).collapsedKeys).toStrictEqual([])
 })
 
 test('handleClickToggle toggles by index', () => {
   const state = handleClickToggle(createTreeState(), '0')
-  expect(state.collapsedKeys).toEqual(['/Class:A'])
+  expect(state.collapsedKeys).toStrictEqual(['/Class:A'])
   expect(state.focusedIndex).toBe(0)
   expect(handleClickToggle(state, 'abc')).toBe(state)
   expect(handleClickToggle(state, '1')).toBe(state)
@@ -85,7 +85,7 @@ test('handleClickToggle toggles by index', () => {
 
 test('collapseAll and expandAll keep focus on the same symbol', () => {
   const collapsed = collapseAll(createTreeState({ focusedIndex: 4 }))
-  expect(collapsed.items.map((item) => item.name)).toEqual(['A', 'B', 'C'])
+  expect(collapsed.items.map((item) => item.name)).toStrictEqual(['A', 'B', 'C'])
   expect(collapsed.focusedIndex).toBe(2)
   const expanded = expandAll(collapsed)
   expect(expanded.items).toHaveLength(6)
