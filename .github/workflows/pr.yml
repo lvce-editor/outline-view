@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   pr:
     # Keep the required status checks in sync with .github/repository-config.yml.
